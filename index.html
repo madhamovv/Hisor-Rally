@@ -1,0 +1,60 @@
+<!doctype html><html lang="uz">
+<head>
+<meta charset=utf-8>
+<meta name=viewport content="width=device-width,initial-scale=1,user-scalable=no">
+<title>HISOR / Rally 16</title>
+<meta name="description" content="Hisor Rally 16 — race on 13 courses in six vehicles, solo or against three bots.">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<aside id="tele12" hidden style="height:auto;margin:0">
+<section><em id=sky12></em><span id=wet12></span></section>
+<section><span id=tyre12></span><strong id=life12></strong></section>
+<meter id=wear12 max=100></meter>
+<section><span>Harorat</span><span id=temp12></span></section>
+<section><span>Yoqilg‘i</span><strong id=fuel12></strong></section>
+<meter id=tank12 max=100></meter>
+<div id=tip12></div>
+<button id=next12></button><button id=call12></button>
+</aside>
+<div id=pit12></div>
+
+<div id=finish16><button id=house16></button><button id=again16></button><button id=resume16></button></div>
+<div id=delta16 hidden></div>
+<div id=home16></div>
+<div id=board14 hidden></div>
+<div id=end14 hidden></div>
+<div id=count14 hidden></div><header>
+<div><b><i>///</i> <span id=brand>HISOR</span></b><small id=subtitle>RALLY　/　07</small></div>
+<div id=progress><small id=dist>0 / 2000 M</small><aside>
+<div id=bar></div></aside></div>
+<div><button id=audio>SFX</button> <button id=quality>HD</button> <button id=reset>R</button> <button id=cam16 title="C"><svg width="17" height="14" viewBox="0 0 22 18" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 5h4l2-3h8l2 3h4v12H1Z"/><circle cx="11" cy="10" r="4"/></svg></button> <button id=pause>II</button></div></header>
+<div id="qualityPanel" hidden><button>ECO</button><button>HD</button><button>PHOTO</button></div>
+<canvas id=mini width=300 height=336></canvas>
+<div id=notice></div>
+<footer>
+<div>
+<div id=rpm16></div><span id=gear16></span><b id=speed>0</b> <i>KM/H</i>
+<div id=fuel><small>NITRO <span id=pct>100%</span></small><aside>
+<div id=fill></div></aside></div>
+<div id=recordBox><span id=clock>0:00.00</span><small id=best></small><small id=fast></small></div></div></footer>
+<div id=menu><button>HISOR<small>CROSSOVER</small></button><button>QIZILQUM<small>PICKUP</small></button><button>NEON<small>SUPERCAR</small></button><button>SPRINT<small>6 VEHICLES</small></button><button>F1<small>FORMULA</small></button><button>NASCAR<small>OVAL</small></button><button>MotoGP<small>BIKE</small></button>
+<div id=format14>
+<div id=langs15><button data-lang=uz title="O‘zbekcha">UZ</button><button data-lang=en title="English">EN</button><button data-lang=ru title="Русский">RU</button></div><button id=solo14>YAKKA</button><button id=bots14>3 BOT BILAN</button><button id=level14 hidden></button></div>
+<div id=tracks></div>
+<div id=setup12><button id=laps12></button><button id=weather12></button><button id=tyres12></button></div></div><button id=recover>F　·　YO‘LGA QAYTISH +3s</button>
+<div id=slide>DRIFT</div>
+<div id=msg></div>
+<div id=garage hidden></div>
+<div id=hint><button id=go>START ▶</button><small>S / ↓ TORMOZ · USHLAB TURING — ORQAGA　 ·　 SHIFT NITRO　 ·　 SPACE DRIFT　 ·　 R RESTART</small></div>
+<nav>
+<div><button data-k=a>◀</button> <button data-k=d>▶</button> <button id=boost data-k=shift>NITRO</button></div>
+<div><button id=hand data-k=" ">DRIFT</button> <button data-k=s title="Tormoz · ushlab tursangiz orqaga yuradi">▼ R</button> <button data-k=w>▲</button></div></nav>
+
+<script src="js/vendor/three.min.js"></script>
+<script src="js/wheels.js"></script>
+<script src="js/translations.js"></script>
+<script src="js/game.js"></script>
+</body>
+</html>

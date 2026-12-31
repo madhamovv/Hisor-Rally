@@ -1,0 +1,541 @@
+<!doctype html><html lang="uz"><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>Kesh Cup 2 • Mini futbol</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at top,#1b3543,#071219 75%);color:#f4f9f9;font:15px Arial,sans-serif;min-height:100dvh;display:grid;place-items:center}main{width:min(99vw,calc(180dvh - 155px))}button,input,select{font:inherit;border:1px solid #ffffff20;background:#1d333e;color:white;padding:12px;border-radius:10px;min-width:0}button{cursor:pointer;font-weight:bold;touch-action:manipulation}button:hover{filter:brightness(1.18)}button:active{transform:scale(.96)}button.on,.lime{background:#cbff5d;color:#11200c}header,.row,.bar,.pads{display:flex;align-items:center;gap:8px}header,.bar{justify-content:space-between}header{padding:8px 0}.logo,h1{font-weight:1000;font-style:italic;letter-spacing:-1.5px;font-size:clamp(18px,3vw,32px)}i{color:#cbff5d}#score{display:flex;align-items:center;gap:12px;font-weight:bold;font-size:clamp(12px,1.7vw,21px)}#nums,#time{font-family:monospace;background:#041016;padding:7px;border-radius:7px;white-space:nowrap}#time{color:#cbff5d}.blue{color:#62dbff}.red{color:#ff887d}canvas{width:100%;display:block;border-radius:14px}section{position:relative}#notice{position:absolute;top:4%;left:50%;transform:translateX(-50%);background:#0c1927ee;padding:8px 14px;border-radius:8px;text-align:center;font-weight:bold;max-width:95%;width:max-content;font-size:clamp(11px,1.6vw,18px)}#notice:empty,[hidden]{display:none!important}
+#overlay{position:fixed;inset:0;display:flex;overflow:auto;background:#03101888;backdrop-filter:blur(5px);padding:12px;z-index:5}
+article{margin:auto;width:min(100%,524px);border:1px solid #38515c;background:linear-gradient(140deg,#142c38,#091721 80%);padding:clamp(16px,3vw,30px);border-radius:22px;box-shadow:0 20px 80px #0008}
+h1{font-size:38px;margin:0}small,.cap{font-weight:bold;letter-spacing:1.4px;font-size:11px;color:#aec3cc}.cap{margin:18px 0 8px}.row>*{flex:1}.row input{width:100%;margin-top:6px;font-weight:bold}label{min-width:0;font-size:13px;font-weight:bold}#play{width:100%;font-size:18px;margin-top:16px;padding:15px}details,p,footer{color:#bdd0d9;line-height:1.6;font-size:13px}details{margin-top:14px}summary{cursor:pointer;color:white}footer{text-align:center;padding:8px 0}#help{margin-top:10px}#setup .bar{margin-top:15px}#result{white-space:pre-line;font-size:16px;line-height:1.7}.pads{display:none;touch-action:none;user-select:none;justify-content:flex-end;padding:6px}.pads button{touch-action:none;padding:10px;font-size:12px}#joy{margin-right:auto;border-radius:50%;width:84px;height:84px;background:#234050;display:grid;place-items:center;flex-shrink:0}#stick{width:34px;height:34px;background:#bad1da;border-radius:50%}.group{display:grid;grid-template-columns:repeat(2,1fr);gap:4px}
+@media(pointer:coarse),(max-width:720px){.pads{display:flex}footer{display:none}header .logo{display:none}header button{padding:7px}#score{gap:5px}#score span{max-width:18vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.row{gap:5px}.row button{padding:10px 5px}main{width:min(99vw,calc(180dvh - 270px))}}
+@media(max-height:530px) and (pointer:coarse){main{width:min(79vw,calc(180dvh - 100px))}.pads{position:fixed;inset:auto 0 0;pointer-events:none;flex-direction:column;align-items:end}.pads>*{pointer-events:auto}#joy{position:absolute;left:3px;bottom:6px}.group{grid-template-columns:1fr}}
+@media(max-width:720px) and (orientation:portrait){
+ main{width:min(99vw,calc(55.55dvh - 83px))}header,.pads{width:98vw;position:relative;left:50%;transform:translateX(-50%)}.pads{gap:5px;padding:3px}.pads button{padding:10px 7px}#joy{width:76px;height:76px}#score span{max-width:15vw}
+}
+@media(max-width:360px){.pads button{font-size:10px;padding:10px 5px}#joy{width:63px;height:63px}}
+body{overflow-x:hidden}#c{touch-action:none}#help{line-height:1.45;font-size:14px}
+#roomCode{font:bold clamp(28px,8vw,44px) monospace;letter-spacing:4px;color:#cbff5d;user-select:text;margin:18px 0}#panel{text-align:center;padding-top:18px}#entry{text-transform:uppercase;letter-spacing:2px;font-family:monospace;width:120px}#error{color:#ff9780;font-size:14px}#error:not(:empty){padding-top:10px}#createNet{background:#134759;border-color:#35809b}#badge{font:bold 12px monospace}article{padding:20px}#netMsg{min-height:44px}#setup .cap{margin-top:11px}#setup .bar{margin-top:9px}#setup details{margin-top:8px}#setup button,#setup select,#setup input{padding:10px 7px}#setup .row{gap:5px}
+@media(max-width:720px){#badge{display:none}#setup button{font-size:13px}}
+</style>
+<main><header><div class=logo>KESH <i>CUP</i></div><span id=badge hidden></span><div id=score><span class=blue id=home></span><b id=nums></b><span class=red id=away></span><b id=time></b></div><div class=row><button id=stopBtn aria-label="Pauza">Ⅱ</button><button id=menu>☰</button></div></header>
+<section><canvas id=c width=2160 height=1200></canvas><div id=notice></div></section>
+<footer id=hint></footer><div class=pads><div id=joy><div id=stick></div></div><div class=group><button data-k=2>Pas</button><button data-k=3>Almashtir</button><button data-k=4>Fint</button><button data-k=5>Olib qo‘y</button></div><button data-k=6>Podkat</button><button data-k=1 class=lime>Zarba</button></div></main>
+<div id=overlay><article><div class=bar><h1>KESH <i>CUP</i></h1><small>05 / ONLINE</small></div>
+<div id=panel hidden><small>ONLINE　/　XONA KODI</small><div id=roomCode></div><button id=copy>Kodni nusxalash</button><p id=netMsg></p><div class=row><button id=cancelNet>Chiqish</button><button class=lime id=startNet hidden>Boshlash ▶</button></div></div><div id=setup><div class=cap>RAQIB</div><div class=row id=modes><button class=on>Kompyuter</button><button>Bitta klaviatura</button></div>
+<div class=cap>JAMOA TARKIBI</div><div class=row id=sizes></div>
+<div class=cap>JAMOA NOMLARI</div><div class=row><label class=blue>01　→<input id=n1 maxlength=14 value=Kesh></label><label class=red>02　←<input id=n2 maxlength=14 value=Hisor></label></div>
+<details><summary>Futbolchilar ismlari</summary><div id=roster></div></details>
+<div class=bar><label for=duration>Uchrashuv vaqti</label><select id=duration><option value=90>1:30</option><option selected value=180>3:00</option><option value=300>5:00</option><option value=600>10:00</option><option value=2400>40:00</option></select></div>
+<div class=bar><label for=cup>Durang bo‘lsa</label><select id=cup><option value=yes>Penaltilar</option><option value=no>Durang</option></select></div>
+<div class=cap>ONLINE　/　2 QURILMA</div><div class=row><button id=createNet>Xona yarat</button><input id=entry placeholder="Kod" maxlength=7 aria-label="Xona kodi" autocomplete=off><button id=joinNet>Kirish →</button></div><div id=error></div><p style="margin:6px 0 0;font-size:12px">Mezbon ko‘k, mehmon qizil jamoa nomini tanlaydi. Kodni faqat do‘stingga ber.</p></div>
+<div id=result></div><div id=help></div>
+<button id=play class=lime>O‘yinni boshlash　→</button><div class=row id=more hidden style="margin-top:8px"><button id=again>Qayta o‘ynash</button><button hidden id=exit>Xonadan chiqish</button><button id=config>Sozlamalar</button></div>
+<details id=guide><summary>Boshqaruv va qoidalar</summary>
+<p>Online rejimda ikkala qurilmada ham birinchi o‘yinchi tugmalaridan foydalan. Ulanish WebSocket orqali amalga oshadi. Mezbon oynani ochiq qoldirsin. Harakat, zarba, pas, futbolchini almashtirish, fint, to‘pni olib qo‘yish va podkat tugmalari tartib bilan berilgan.</p>
+<p class=blue>1 • WASD / Space / E / Q / F / R / G</p><p class=red>2 • Strelkalar / Enter / K / J / L / I / O</p>
+<p>Himoyada Space yoki Enter tugmasini ushlab tursang, futbolchi to‘p ortidan yuguradi. Birinchi taymda ko‘klar o‘ngga (tik ekranda yuqoriga) hujum qiladi, zarbani chap yoki o‘ngga yo‘naltir. P yoki Esc — pauza. Zarba paytida yuqori yoki pastni bosib burchakni tanla. Pasni harakat bilan yo‘naltir. Fint uchun to‘p bilan yon tomonga buril. Himoyada raqibga yaqinlashib, to‘pga birinchi tegishga harakat qil.</p>
+<p>Orqadan xavfli podkat qizil kartochkaga olib kelishi mumkin. Ikkinchi sariq ham qizil. Jarima maydonidagi qoida buzilishi uchun penalti beriladi. Penalti paytida zarba beruvchi va darvozabon yuqori, markaz yoki pastni tanlaydi. Zarba tugmasini bos yoki vaqt tugashini kut. Ikki kishilik seriyada beshinchi zarbadan keyin vaqt tugasa va yo‘nalish tanlanmasa, o‘yin yo‘nalishni tanlaydi.</p>
+<p>1×1 da alohida darvozabon yo‘q. Qolgan formatlarda darvozabon tarkibga kiradi. Qizil olgan futbolchi qaytmaydi. 5×5 da uch kishidan kam qolsa, texnik mag‘lubiyat. Kichik formatlarda oxirgi o‘yinchi chetlatilganda o‘yin tugaydi. Aut va burchaklar avtomatik joylashtiriladi. Futzalda ofsayd yo‘q.</p><p>Ikki taym o‘ynaladi. O‘yin to‘xtasa soat ham to‘xtaydi. Tanaffusda tomonlar almashadi va jamoaviy follar nollanadi. Oltinchi va undan keyingi follarda jarima maydonidan tashqarida devorsiz 10 metrlik zarba beriladi.</p>
+<p>Aut oyoq bilan bajariladi. Aut, burchak, jarima yoki darvozadan o‘yinga kiritish uchun 4 soniya bor. Darvozadan to‘pni darvozabon uzatadi. Aut va darvozadan bevosita gol hisoblanmaydi. Qizildan keyin 2 daqiqa o‘yin vaqti o‘tgach yoki son jihatdan ustun raqib gol ursa, zaxira kiradi.</p>
+<p>Durangda penaltilar tanlansa, har tomonga beshtagacha urinish beriladi. Keyin teng urinishlarda bir jamoa oldinga chiqmaguncha seriya davom etadi.</p></details>
+</article></div>
+<script>/* PeerJS 1.5.5
+Copyright (c) 2015 Michelle Bu and Eric Zhang, http://peerjs.com
+
+(The MIT License)
+
+Permission is hereby granted, free of charge, to any person obtaining
+a copy of this software and associated documentation files (the
+"Software"), to deal in the Software without restriction, including
+without limitation the rights to use, copy, modify, merge, publish,
+distribute, sublicense, and/or sell copies of the Software, and to
+permit persons to whom the Software is furnished to do so, subject to
+the following conditions:
+
+The above copyright notice and this permission notice shall be
+included in all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND,
+EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF
+MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND
+NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE
+LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION
+OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION
+WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
+*/
+</script><script>const SELF=true;
+const $=s=>document.getElementById(s),c=$('c'),g=c.getContext('2d'),H=Math.hypot,cl=(v,a,b)=>Math.max(a,Math.min(b,v)),dist=(a,b)=>H(a.x-b.x,a.y-b.y),keys=new Set
+g.scale(2,2)
+const rect=(x,y,w,h,f)=>{g.fillStyle=f;g.fillRect(x,y,w,h)},disk=(x,y,r,f)=>{g.fillStyle=f;g.beginPath();g.arc(x,y,r,0,7);g.fill()},label=(t,x,y,s,f='white')=>{g.fillStyle=f;g.font='900 '+s+'px Arial';g.textAlign='center';g.fillText(t,x,y)}
+rect(0,0,1080,600,'#112137')
+for(let i=0;i<5200;i++){let x=Math.random()*1080,y=Math.random()*600;if(y<28||y>572||x<28||x>1052)rect(x,y,4,4,['#33445f','#163154','#9dbacf',x<540?'#19b9ff':'#ff544c'][i%4])}
+rect(27,27,1026,546,'#126650')
+for(let i=0;i<12;i++)rect(40+i*1000/12,40,1000/12+.3,520,i%2?'#279867':'#259161')
+for(let i=0;i<30000;i++)rect(40+Math.random()*999,40+Math.random()*519,1.5,1,i%2?'#ffffff12':'#002e2719')
+g.strokeStyle='#dbffe3bd';g.lineWidth=2
+g.strokeRect(40,40,1000,520);g.strokeRect(540,40,0,520)
+function arc(x,y,r,a=0,b=7){g.beginPath();g.arc(x,y,r,a,b);g.stroke()}
+arc(540,300,69);disk(540,300,3,'white')
+for(let s of [1,-1]){
+ g.save();g.translate(s===1?40:1040,300);g.scale(s,1)
+ arc(0,-72,150,-Math.PI/2,0);arc(0,72,150,0,Math.PI/2);rect(149,-72,2,144,'#dbffe3bd');disk(150,0,4,'white');disk(250,0,3,'white')
+ rect(-30,-72,30,144,'#08162399')
+ for(let y=-72;y<=72;y+=8)rect(-30,y,30,1,'#fff9')
+ for(let x=-30;x<0;x+=6)rect(x,-72,1,144,'#fff9')
+ g.strokeRect(-30,-72,30,144);for(let y of [-72,72])disk(0,y,4,'white')
+ g.restore()
+}
+for(let y of [13,587])for(let x=108;x<1080;x+=216){rect(x-72,y-9,144,18,x===540?'#c4ff52':'#101e33');label(x===540?'K E S H   C U P':'///   K E S H   ///',x,y+4,11,x===540?'#132439':'#e5f4ff')}
+const bg=document.createElement('canvas');bg.width=c.width;bg.height=c.height;bg.getContext('2d').drawImage(c,0,0)
+let N=5,dual=false,players,active,B,owner,score,stats,names,clock,phase,wait,lock,lastTouch,live=false,info='',flash=0,pen,set,ax=0,ay=0,prev=0
+const codes=[['KeyW','KeyS','KeyA','KeyD','Space','KeyE','KeyQ','KeyF','KeyR','KeyG'],['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Enter','KeyK','KeyJ','KeyL','KeyI','KeyO']]
+let half=1,period,totals,bans,series,unassisted,flightShot,passed,events,elapsed,subno,posts=[],postLock=0
+const arrow=t=>portrait.matches?(sign(t)>0?'↑':'↓'):(sign(t)>0?'→':'←')
+const sign=t=>(t?-1:1)*(half===1?1:-1),human=t=>!t||dual,list=t=>players.filter(p=>!p.out&&p.t===t),field=t=>list(t).filter(p=>!p.gk),goal=t=>sign(t)<0?1040:40,nearest=(arr,b)=>arr.slice().sort((a,c)=>dist(a,b)-dist(c,b))[0]
+const portrait=matchMedia('(max-width:720px) and (orientation:portrait)')
+function resize(){let tall=portrait.matches;c.width=tall?1200:2160;c.height=tall?2160:1200;g.scale(2,2);if(tall){g.translate(0,1080);g.rotate(-Math.PI/2)}}
+resize();portrait.addEventListener('change',resize)
+let hold=[0,0],target=null
+function input(t){if(role==="host"&&t===1)return remoteDir;let [u,d,l,r]=codes[t].map(k=>+keys.has(k));let x=r-l+(t?0:ax),y=d-u+(t?0:ay);return portrait.matches?[-y,x]:[x,y]}
+function say(s,d=1.8){info=s;flash=d}
+function clear(){keys.clear();ax=ay=0;$('stick').style.transform=''}
+function arrange(t){
+ let a=list(t),s=sign(t);a.forEach(p=>p.gk=false)
+ if(a.length>1)a[a.length-1].gk=true
+ let f=field(t),spots=[[],[[360,300]],[[385,212],[245,388]],[[410,300],[250,157],[250,443]],[[415,300],[310,128],[310,472],[190,300]]][f.length]
+ a.forEach((p,i)=>{let [x,y]=p.gk?[65,300]:spots[i];Object.assign(p,{x:s<0?1080-x:x,y,hx:x,hy:y,vx:0,vy:0,slide:0,cd:0,skill:0,stun:0,face:s,fy:0})});active[t]=f[0]
+}
+function kickoff(t){flightShot=passed=unassisted=null;target=null;hold=[0,0];
+ arrange(0);arrange(1);owner=active[t];owner.x=540-18*sign(t);owner.held=0;if(field(1-t).length===1&&!list(1-t).some(q=>q.gk))active[1-t].x=goal(1-t)+sign(1-t)*116;owner.y=300;B={x:540,y:300,vx:0,vy:0};lastTouch=t;lock=.45;phase='play';say(names[t]+'  •  '+arrow(t),1)
+}
+function init(){
+ clear();hold=[0,0];target=null;half=1;clock=period=+$('duration').value/2;totals=[0,0];bans=[];series=null;events=[];elapsed=0;subno=[N,N];postLock=0;names=[$('n1').value.trim()||'Kesh',$('n2').value.trim()||'Hisor'];$('home').textContent=names[0];$('away').textContent=names[1]
+ players=Array.from({length:2*N},(_,i)=>({t:+(i>=N),num:i%N+1,name:$('name'+Number(i>=N)+(i%N+1)).value.trim(),yellow:0,step:0}));active=[];stats=[0,1].map(()=>({shots:0,fouls:0,y:0,r:0,saves:0,passes:0,ok:0,sec:0,corners:0}));score=[0,0];kickoff(0);flash=0
+}
+for(let i=1;i<=5;i++){
+ let pair=document.createElement('div');pair.className='row';pair.style.marginTop='6px'
+ for(let t of [0,1]){let box=document.createElement('input');box.id='name'+t+i;box.maxLength=12;box.placeholder=(t?'Qizil':'Ko‘k')+' #'+i;box.setAttribute('aria-label',box.placeholder);pair.append(box)}
+ $('roster').append(pair)
+}
+function options(){
+ Array.from($('roster').children).forEach((el,i)=>el.hidden=i>=N)
+
+ $('sizes').innerHTML='';for(let i=1;i<=5;i++){let el=document.createElement('button');el.textContent=i+'×'+i;el.classList.toggle('on',i===N);el.onclick=()=>{N=i;options()};$('sizes').append(el)}
+ Array.from($('modes').children).forEach((el,i)=>{el.classList.toggle('on',i===+dual);el.onclick=()=>{dual=!!i;options()}})
+ $('help').textContent=dual?'Bitta klaviaturada ikki kishi. 1-o‘yinchi WASD, 2-o‘yinchi strelkalar bilan harakatlanadi.':'Ko‘k jamoani boshqar. Hujumda Space bilan zarba ber, himoyada Space ni ushlab tur. Telefonda «Zarba» tugmasi himoyada «Bosim»ga aylanadi.'
+ $('hint').textContent=dual?'1 • WASD  Space  E  Q  F  R  G　 |　 2 • ↑↓←→  Enter  K  J  L  I  O　 |　 P — pauza':'WASD • Harakat　 Space • Zarba / bosim　 E • Pas　 Q • Almashtir　 F • Fint　 R • Olib qo‘y　 G • Podkat　 P • Pauza'
+ init()
+}
+function resume(){clear();remoteDir=[0,0];$('overlay').hidden=true;live=true;document.activeElement.blur()}
+function begin(){init();resume()}
+function pause(end=''){if(role==='guest'){post({kind:'pause'});return}
+ if(!live)return;live=false;clear();$('overlay').hidden=false;$('setup').hidden=true;$('more').hidden=false;$('help').textContent='';$('again').hidden=!!end
+ $('result').textContent='\n'+(end||'Pauza')+'\n'+names[0]+'  '+score.join(' : ')+'  '+names[1]+'\n'+['Zarbalar','Follar','Sariq','Qizil','Seyvlar','Aniq paslar','Burchaklar'].map((v,i)=>v+'  '+stats.map(a=>a[['shots','fouls','y','r','saves','ok','corners'][i]]).join(' – ')).join('   •   ')
+ let share=Math.round(100*stats[0].sec/(stats[0].sec+stats[1].sec||1))
+ $('result').textContent+='\nTo‘p nazorati  '+(stats[0].sec+stats[1].sec?share+'% – '+(100-share)+'%':'—')+(series?'\nPenaltilar  '+series.goals.join(' – '):'')+'\n'+events.slice(-5).join('\n')
+ $('play').textContent=end?'Yana o‘ynash':'Davom etish';$('play').onclick=end?begin:resume;if(role==='host'){$('again').hidden=true;$('more').hidden=false;snapshot()}
+}
+$('config').onclick=()=>{$('setup').hidden=false;$('more').hidden=true;$('result').textContent='';$('play').textContent='O‘yinni boshlash　→';$('play').onclick=begin;options()}
+$('play').onclick=$('again').onclick=begin;$('stopBtn').onclick=$('menu').onclick=()=>pause();window.onblur=()=>{if(role){clear();controls();if(document.hidden&&live)pause()}else pause()};document.addEventListener('visibilitychange',()=>{if(document.hidden&&live&&role)pause()})
+function possess(p){
+ if(passed===p.t)stats[p.t].ok++
+ if(flightShot===1-p.t&&p.gk){stats[p.t].saves++;say('Seyv • '+names[p.t],.7)}
+ flightShot=passed=unassisted=null;target=null;owner=p;lastTouch=p.t;lock=.23;p.held=0;if(!p.gk)active[p.t]=p;B.vx=B.vy=0}
+function kick(x,y,speed,shot=false){
+ target=null;let t=owner.t,d=H(x-B.x,y-B.y)||1;if(shot)stats[t].shots++
+ flightShot=shot?t:null;passed=shot?null:t;unassisted=phase==='set'&&['Aut','Darvozadan','Erkin zarba'].includes(set.type)?t:null
+ B.vx=(x-B.x)*speed/d;B.vy=(y-B.y)*speed/d;owner=null;lastTouch=t;lock=.095;phase='play'
+}
+function pass(p,x,y){
+ let a=field(p.t).filter(q=>q!==p),cost=q=>dist(p,q)*.42-160*((q.x-p.x)*x+(q.y-p.y)*y)/(dist(p,q)||1)
+ function value(q){
+ let risk=0,dx=q.x-p.x,dy=q.y-p.y
+ for(let r of list(1-p.t)){let u=cl(((r.x-p.x)*dx+(r.y-p.y)*dy)/(dx*dx+dy*dy||1),0,1);risk+=Math.max(0,41-H(r.x-p.x-u*dx,r.y-p.y-u*dy))*6}
+ return cost(q)+risk-(q.x-p.x)*sign(p.t)*.18
+ }
+ let q=a.sort((a,b)=>value(a)-value(b))[0];if(!q)return false
+ kick(q.x,q.y,cl(395+dist(p,q)*.64,420,920));target=q;active[p.t]=q;hold[p.t]=1.1;return true
+}
+function shoot(p,y){
+ let range=Math.abs(goal(1-p.t)-B.x),long=cl((range-240)/520,0,1)
+ if(human(p.t)){
+ let keeper=list(1-p.t).find(q=>q.gk)||nearest(field(1-p.t),{x:goal(1-p.t),y:300})
+ let side=Math.abs(y)>.35?Math.sign(y):keeper.y>=300?-1:1
+ let assist=cl((470-range)/200,0,1)
+ let aim=side*(assist*55+(1-assist)*cl(Math.abs(y),0,1)*38)
+ kick(goal(1-p.t),300+aim+(Math.random()-.5)*long*30,620+assist*135,true)
+ }else kick(goal(1-p.t),300+cl(y,-1,1)*57+(Math.random()-.5)*long*95,535-long*150,true)
+}
+function action(t,k){
+ if(!live||!human(t))return
+ let p=active[t],[x,y]=input(t)
+ if(phase==='pen'){if(t===pen.t&&k===1&&wait<3.7)takePen();return}
+ if(phase==='set'){if(t===set.t){if(k===2&&!pass(owner,x,y))restartKick(owner,y);if(k===1)restartKick(owner,y)}return}
+ if(phase!=='play'||p.slide>0||p.stun>0)return
+ if(k===3&&p!==owner){hold[t]=2;target=null;active[t]=nearest(field(t).filter(q=>q!==p),B)||p;return}
+ if(owner===p){
+ if(k===1)shoot(p,y)
+ if(k===2)pass(p,x,y)
+ if(k===4&&p.cd<=0){p.skill=.21;p.cd=1.15;p.sy=Math.abs(y)>.2?Math.sign(y):p.y>300?-1:1}
+  }else if(k===5||k===6||k===1){
+ if(k===6)tackle(p,true,x,y)
+ else if(dist(p,B)<52&&(k===5||!owner||dist(p,B)<dist(p,owner)))tackle(p,false,0,0)
+ }
+}
+function tackle(p,slide,x,y){
+ if(p.cd>0||p.stun>0||p.slide>0||owner?.t===p.t)return
+ if(H(x,y)<.2){x=B.x-p.x;y=B.y-p.y}
+ let d=H(x,y)||1;p.dx=x/d;p.dy=y/d;p.cd=slide?1.45:.56;p.slide=slide?.29:.11;p.hard=slide;p.hit=false
+}
+function contact(p){
+ if(p.hit||p.slide<=0||owner?.t===p.t)return
+ let q=owner,foot={x:p.x+p.dx*14,y:p.y+p.dy*14}
+ if(dist(foot,B)<17&&(!q||q.skill<=0)&&(!q||dist(foot,B)<dist(foot,q))){
+ p.hit=true;p.slide=0;possess(p);return
+ }
+ if(q&&dist(foot,q)<18&&(!q.gk||p.hard)){
+ p.hit=true
+ if(!p.hard&&q.skill>0)return
+ let rear=((p.x-q.x)*q.face+(p.y-q.y)*q.fy)<-9
+ if(!p.hard&&(!rear||keys.has(codes[p.t][4])))return
+ foul(p,q,p.hard?(rear&&p.slide>.12?2:1):0)
+ }
+}
+function foul(p,q,card){
+ let t=q.t,z=stats[p.t],a=(p.name||names[p.t])+' #'+p.num;z.fouls++;totals[p.t]++
+ if(card===1){z.y++;p.yellow++;a+=p.yellow===2?' • 2-sariq':' • 🟨 Sariq'}
+ if(card===2||p.yellow>=2){p.out=true;z.r++;a+=' • 🟥 Qizil';bans.push({t:p.t,left:120});if(list(p.t).length<(N===5?3:1)){pause(names[t]+' texnik g‘alaba qozondi');return}}
+ if(card)logEvent(a)
+ let inside=H(q.x-goal(p.t),Math.max(0,Math.abs(q.y-300)-72))<=150
+ ready(t,q.x,q.y,inside?'Penalti':totals[p.t]>=6?'10 m':'Jarima zarbasi',a+' • '+totals[p.t]+'-fol')
+}
+function ready(t,x,y,type,reason=''){
+ if(type==='Burchak')stats[t].corners++
+ passed=flightShot=unassisted=null;target=null;set={t,x,y,type};phase='break';wait=1.65;owner=null;B={x,y,vx:0,vy:0};say((reason?reason+'  |  ':'')+type+' • '+names[t],1.65)
+}
+function place(){
+ let {t,x,y,type}=set,s=sign(t);arrange(0);arrange(1)
+ let p=active[t],def=1-t
+ if(type==='Penalti'||type==='10 m'){
+ if(series){let a=field(t);p=active[t]=a[series.tries[t]%a.length]}
+ phase='pen';wait=4;let keeper=list(def).find(q=>q.gk)||active[def];pen={t,keeper,aim:Math.floor(Math.random()*3)-1,dive:Math.floor(Math.random()*3)-1}
+ x=goal(def)-s*(type==="10 m"?250:150);y=300;keeper.x=goal(def)-s*5;keeper.y=300
+ players.filter(q=>!q.out&&q!==keeper&&q!==p).forEach((q,i)=>{q.x=x-s*(135+i%2*48);q.y=90+i*54})
+ }else{phase='set';wait=4
+ if(type==='Darvozadan')p=list(t).find(q=>q.gk)||p
+ for(let q of players)if(!q.out&&q!==p&&!q.gk){q.x=cl(q.x+(x-540)*.62,80,1000);if(H(q.x-x,q.y-y)<126)q.y=y>300?y-130:y+130
+ if(type==='Darvozadan'&&q.t!==t&&Math.abs(q.x-goal(t))<175)q.x=goal(t)+s*196}
+ }
+ if(type==='Jarima zarbasi'||type==='Erkin zarba'){
+ let d=H(goal(def)-x,300-y)||1,ux=(goal(def)-x)/d,uy=(300-y)/d
+ if(d>160)field(def).slice(0,2).forEach((q,i)=>{q.x=x+ux*128-uy*(i*30-15);q.y=y+uy*128+ux*(i*30-15)})
+ }
+ B={x,y,vx:0,vy:0};p.x=cl(x-s*19,50,1030);p.y=y;possess(p)
+}
+function restartKick(p,y){
+ if(set.type==='Darvozadan'||set.type==='Erkin zarba'){if(!pass(p,sign(p.t),0))kick(540,300,310)}
+ else if(set.type==='Aut'){if(!pass(p,sign(p.t),0))kick(540,300,335)}
+ else shoot(p,y)
+}
+function takePen(){
+ let {t,keeper,aim,dive}=pen
+ pen.target=human(t)?Math.round(input(t)[1]):aim;pen.save=human(1-t)?Math.round(input(1-t)[1]):dive
+ if(wait<=0&&human(t)&&!pen.target&&dual&&series&&series.tries[t]>=5)pen.target=aim
+ pen.start=B.x;owner=null;if(!series)stats[t].shots++;lastTouch=t;phase='flight';wait=.33
+}
+function logEvent(msg){events.push(Math.floor(elapsed/60)+':'+String(Math.floor(elapsed%60)).padStart(2,'0')+'  '+msg)}
+function replaceBan(b){
+ bans.splice(bans.indexOf(b),1)
+ let t=b.t, num=++subno[t],x=goal(t)+sign(t)*215
+ let q={t,num,name:'Zaxira '+num,yellow:0,step:0,x,y:55,hx:215,hy:150,face:sign(t),fy:0,slide:0,skill:0,stun:0,cd:0,vx:0,vy:0}
+ let keeper=list(t).find(a=>a.gk)
+ if(keeper)players.splice(players.indexOf(keeper),0,q)
+ else{q.gk=true;players.push(q)}
+ say(names[t]+' • Zaxira #'+num,1.5)
+}
+function scored(t){
+ if(list(t).length>list(1-t).length){let b=bans.find(b=>b.t!==t);if(b)replaceBan(b)}
+ score[t]++;phase='goal';wait=1.6;lastTouch=t;logEvent('Gol • '+names[t]+' '+score.join(' : '));say('GOL!   '+names[t]+'   •   '+score.join(' : '),1.6)
+}
+function nextPenalty(){
+ let t=series.tries[0]===series.tries[1]?0:1
+ set={t,type:'Penalti'};place()
+}
+function seriesResult(t,hit){
+ let {goals:a,tries:b}=series;b[t]++;if(hit)a[t]++
+ let done=a[0]>a[1]+Math.max(0,5-b[1])||a[1]>a[0]+Math.max(0,5-b[0])
+ if(done&&(Math.max(...b)<=5||b[0]===b[1])){pause(names[+(a[1]>a[0])]+' penaltilarda g‘olib');return}
+ phase='between';wait=1.35;say((hit?'Gol!':'Seyv!')+'  •  '+a.join(' : '),1.35)
+}
+function periodEnd(){
+ if(half===1){phase='interval';wait=3;say('Tanaffus • Darvozalar almashadi',3);return}
+ if(score[0]===score[1]&&$('cup').value==='yes'){series={goals:[0,0],tries:[0,0]};phase='between';wait=2;say('Penaltilar seriyasi',2);return}
+ pause(score[0]===score[1]?'Durang':names[+(score[1]>score[0])]+' g‘alaba qozondi')
+}
+function expire(){
+ let {t,x,y,type}=set
+ if(type==='Burchak')ready(1-t,goal(1-t)+sign(1-t)*62,300,'Darvozadan','4 soniya')
+ else if(type==='Aut')ready(1-t,x,y,'Aut','4 soniya')
+ else ready(1-t,cl(x,190,890),y,'Erkin zarba','4 soniya')
+}
+function move(p,x,y,v,h){
+ let d=H(x,y)||1
+ let ax=x/d*v-p.vx,ay=y/d*v-p.vy,change=Math.min(1,h*(p.slide>0||p.skill>0?8000:p.gk?1450:2100)/(H(ax,ay)||1))
+ p.vx+=ax*change;p.vy+=ay*change;p.x+=p.vx*h;p.y+=p.vy*h;p.step+=H(p.vx,p.vy)*h*.18
+ if(H(p.vx,p.vy)>20){let speed=H(p.vx,p.vy);p.face=p.vx/speed;p.fy=p.vy/speed}
+}
+function ai(p,h,chaser){
+ let t=p.t,s=sign(t),x,y,v=125
+ if(p.gk){
+ x=goal(t)+s*cl(Math.abs(B.x-goal(t))*.13,12,36);y=cl(300+(B.y-300)*.77,240,360);v=human(t)?115:78
+ if(owner===p&&p.held>.46){pass(p,s,0);return}
+ }else if(owner===p){
+ let ahead=Math.abs(p.x-goal(1-t)),q=nearest(list(1-t),p)
+ x=goal(1-t);y=300+Math.sin(clock*.9)*43;v=110
+ if(p.held>.65&&ahead<216){shoot(p,Math.random()*2-1);return}
+ if(q&&dist(p,q)<68&&p.held>.55&&pass(p,s,0))return
+ }else if(chaser===p&&owner?.t!==t){
+ x=B.x+B.vx*.055;y=B.y+B.vy*.055;v=human(t)?154:122
+ if(list(t).length===1&&owner&&Math.abs(B.x-goal(t))>325){x=goal(t)+s*112;y=300+(B.y-300)*.4}
+ if(owner&&!owner.gk&&dist(p,B)<38&&p.cd<=0&&lock<=0&&owner.held>.65)tackle(p,Math.random()<.105,0,0)
+ }else{
+ let attack=owner?.t===t
+ x=cl(p.hx+(B.x-540)*.67+s*(attack?125:25),94,986)
+ y=cl(p.hy+(B.y-300)*.28,74,526)
+ if(attack&&H(x-B.x,y-B.y)<100)y=B.y>300?140:460
+ }
+ move(p,x-p.x,y-p.y,Math.min(v,H(x-p.x,y-p.y)*5),h)
+}
+function step(h){
+ if(!live)return;flash-=h;wait-=h
+ if(phase==='between'){if(wait<=0)nextPenalty();return}
+ if(phase==='interval'){if(wait<=0){half=2;totals=[0,0];clock=period;clear();kickoff(1);say('2-taym • '+names[0]+' '+arrow(0)+'   '+names[1]+' '+arrow(1),2)}return}
+ if(phase==='goal'){if(wait<=0)kickoff(1-lastTouch);return}
+ if(phase==='break'){if(wait<=0)place();return}
+ if(phase==='pen'){
+ if(wait<=0||(!human(pen.t)&&wait<1.35))takePen()
+ return
+ }
+ if(phase==='flight'){
+ let {t,keeper,target,save,start}=pen,u=cl(1-wait/.33,0,1)
+ B.x=start+(goal(1-t)-start)*u;B.y=300+target*54*u;keeper.y=300+save*52*u
+ if(wait<=0){if(series){seriesResult(t,target!==save);return}
+ if(target===save){stats[1-t].saves++;say('Seyv! • '+names[1-t]);phase='play';possess(keeper);keeper.x=goal(1-t)-sign(t)*15;B.x=keeper.x-sign(t)*18}else scored(t)}
+ return
+ }
+ if(phase==='set'){if(wait<=0)expire();else if(!human(set.t)&&wait<2.9)restartKick(owner,input(set.t)[1]);return}
+ clock=Math.max(0,clock-h)
+ if(!clock){periodEnd();return}
+ elapsed+=h;postLock-=h
+ if(owner)stats[owner.t].sec+=h
+ for(let b of [...bans]){b.left-=h;if(b.left<=0)replaceBan(b)}
+ lock-=h;if(owner)owner.held=(owner.held||0)+h
+ let all=players.filter(p=>!p.out),chasers=[0,1].map(t=>nearest(field(t),B))
+ for(let t of [0,1]){
+ hold[t]-=h
+ if(!human(t)||owner?.t===t||hold[t]>0)continue
+ let q=chasers[t]
+ if(dist(q,B)+66<dist(active[t],B)&&active[t].slide<=0){active[t]=q;hold[t]=.65}
+ }
+ for(let p of all){
+ p.cd-=h;p.skill-=h;p.stun-=h
+ if(p.slide>0){
+ move(p,p.dx,p.dy,p.hard?304:152,h);p.slide-=h;if(p.slide<=0&&p.hard)p.stun=.32
+ }else if(p.stun>0)move(p,0,0,0,h)
+ else if(p.skill>0)move(p,sign(p.t)*.7,p.sy,277,h)
+ else if(human(p.t)&&active[p.t]===p){let [x,y]=input(p.t),d=dist(p,B)
+ let press=keys.has(codes[p.t][4])||keys.has(codes[p.t][8])
+ if(owner?.t!==p.t&&(press||d<64&&H(x,y)<.15||target===p&&H(x,y)<.15)){
+ x=B.x-p.x;y=B.y-p.y
+ if(owner&&!owner.gk&&d<39&&lock<=0&&owner.skill<=0&&dist(p,B)<dist(p,owner)+5)tackle(p,false,0,0)
+ }
+ move(p,x,y,owner===p?176:210,h)}
+ else ai(p,h,chasers[p.t])
+ }
+ if(owner){B.x=owner.x+(owner.gk?sign(owner.t):owner.face)*18;B.y=owner.y+(owner.gk?0:owner.fy)*18}
+ for(let p of all){contact(p);if(phase!=='play'||!live)return}
+ for(let i=0;i<all.length;i++)for(let q of all.slice(i+1)){
+ let p=all[i],d=dist(p,q)||.01
+ if(d<26&&p.skill<=0&&q.skill<=0){let a=(26-d)*.5/d,x=(p.x-q.x)*a,y=(p.y-q.y)*a;p.x+=x;p.y+=y;q.x-=x;q.y-=y}
+ }
+ for(let p of all){p.x=cl(p.x,48,1032);p.y=cl(p.y,48,552)}
+ if(!owner){B.x+=B.vx*h;B.y+=B.vy*h;let speed=H(B.vx,B.vy),r=Math.max(0,1-h*(.49+76/(speed||1)));B.vx*=r;B.vy*=r}
+ if(!owner&&postLock<=0)for(let x of [40,1040])for(let y of [228,372]){
+ let d=H(B.x-x,B.y-y)||1,dx=(B.x-x)/d,dy=(B.y-y)/d,v=B.vx*dx+B.vy*dy
+ if(d<13&&v<0){B.vx=(B.vx-2*v*dx)*.77;B.vy=(B.vy-2*v*dy)*.77;B.x=x+13*dx;B.y=y+13*dy;postLock=.07;say('Ustun!',.65)}
+ }
+ if(B.x<31||B.x>1049){
+ let def=+(Math.abs(B.x-goal(1))<Math.abs(B.x-goal(0)))
+ if(Math.abs(B.y-300)<63&&unassisted===null)scored(1-def)
+ else if(lastTouch===def)ready(1-def,goal(def)+sign(def)*2,B.y<300?42:558,'Burchak')
+ else ready(def,goal(def)+sign(def)*62,300,'Darvozadan')
+ return
+ }
+ if(B.y<31||B.y>569){ready(1-lastTouch,cl(B.x,60,1020),B.y<40?40:560,'Aut');return}
+ if(lock<=0){
+ let q=nearest(all.filter(p=>p.stun<=0&&p.slide<=0&&(!owner||p.gk&&owner.t!==p.t&&owner.skill<=0)),B)
+ if(q&&dist(q,B)<(q.gk?21:q===target?30:list(q.t).length===1&&Math.abs(q.x-goal(q.t))<129?25:human(q.t)?22:17)){if(!owner&&q.gk&&flightShot===1-q.t&&H(B.vx,B.vy)>435&&dist(q,B)>14&&Math.abs(B.y-q.y)>9){
+ let side=Math.sign(B.y-q.y)||1
+ B.vx=sign(q.t)*165;B.vy=side*255;lastTouch=q.t;lock=.14;flightShot=null;stats[q.t].saves++;say('Seyv! • '+names[q.t],.9)
+ }else{q.face=sign(q.t);q.fy=0;possess(q)}}
+ }
+}
+function draw(){
+ g.drawImage(bg,0,0,1080,600)
+ for(let t of [0,1]){
+ g.save();g.translate(goal(t)+sign(t)*145,portrait.matches?80:587);if(portrait.matches)g.rotate(Math.PI/2)
+ let b=bans.filter(q=>q.t===t),str='FOL  '+totals[t]+(b.length?'   🟥 '+Math.ceil(b[0].left)+'s':'')
+ rect(-77,-10,154,20,'#0c1f2f');label(str,0,5,14,totals[t]>=5?'#ffba46':t?'#ff998c':'#7aeaff');g.restore()
+ }
+ for(let p of players.filter(p=>!p.out).sort((a,b)=>a.y-b.y)){
+ g.save();g.translate(p.x,p.y);if(portrait.matches)g.rotate(Math.PI/2)
+ let f=p.gk?(p.t?'#ffb12d':'#98f251'):p.t?'#ff5849':'#22bbff',k='#101c30',a=Math.round(Math.sin(p.step)*4),sel=(!role||p.t===(role==='guest'?1:0))&&human(p.t)&&(phase==='pen'||phase==='flight'?p===pen.keeper||p===active[pen.t]:active[p.t]===p)
+ disk(3,6,16,'#062e3255')
+ if(sel){g.strokeStyle=p.t?'#ffddd3':'#ceff50';g.lineWidth=2;arc(0,0,20);for(let j=0;j<7;j++)rect(-7+j,-31+j,14-j*2,1.2,g.strokeStyle)}
+ if(p.yellow)rect(13,-24,7,10,'#ffe538')
+ if(p.skill>0){g.strokeStyle='#cfff78';arc(0,0,24,0,4)}
+ if(p.slide>0&&p.hard)g.rotate(Math.atan2(p.dy,p.dx)-Math.PI/2)
+ rect(-10,6+a,8,10,k);rect(2,6-a,8,10,k);rect(-10,12+a,8,3,'white');rect(2,12-a,8,3,'white')
+ rect(-16,-8,32,12,k);rect(-14,-6,28,8,f);rect(-16,1,5,6,'#ffc48b');rect(11,1,5,6,'#ffc48b')
+ rect(-11,-9,22,20,k);rect(-9,-7,18,15,f);rect(-8,-7,3,15,'#ffffff50');label(p.num,0,6,12,k)
+ rect(-8,-19,16,14,k);rect(-6,-15,12,9,'#e9a36c');rect(-6,-18,12,5,p.num%2?'#282637':'#763d28');rect(sign(p.t)*4-1,-12,2,3,k)
+ if((sel||p===owner)&&p.name){let w=cl(p.name.length*7+10,35,100),y=p.y>513?-48:36;rect(-w/2,y-11,w,15,'#091a26dc');label(p.name,0,y,11)}
+ if(sel&&p.cd>0){rect(-13,24,26,3,k);rect(-13,24,26*cl(1-p.cd/1.45,0,1),3,'#ffef91')}
+ g.restore()
+ }
+ if(phase==='play'&&owner&&human(owner.t)&&!owner.gk){g.strokeStyle='#ebffb9aa';g.lineWidth=2;g.setLineDash([5,6]);g.beginPath();g.moveTo(B.x,B.y);g.lineTo(B.x+sign(owner.t)*52,B.y+(300-B.y)*.08);g.stroke();g.setLineDash([])}
+ document.querySelector('[data-k="1"]').textContent=phase==='play'&&owner?.t!==(role==='guest'?1:0)?'Bosim':phase==='set'&&['Aut','Darvozadan','Erkin zarba'].includes(set.type)?'Pas':'Zarba'
+ disk(B.x+2,B.y+3,9,'#103c4380');disk(B.x,B.y,9,'#15243b');disk(B.x,B.y,8,'white');disk(B.x,B.y,3,'#15243b')
+ for(let i=0;i<5;i++)disk(B.x+7*Math.cos(i*1.257),B.y+7*Math.sin(i*1.257),2,'#15243b')
+ $('home').textContent=arrow(0)+' '+names[0];$('away').textContent=arrow(1)+' '+names[1]
+ $('nums').textContent=score.join(' : ');let t=Math.ceil(clock);$('time').textContent=series?'P '+series.goals.join(':'):(half===1?'I ':'II ')+Math.floor(t/60)+':'+String(t%60).padStart(2,'0')
+ $('notice').textContent=phase==='pen'?set.type+' • '+names[pen.t]+' zarba beradi  |  '+(portrait.matches?'← · → ':'↑ · ↓ ')+Math.ceil(wait):phase==='set'?set.type+' • '+names[set.t]+(['Aut','Erkin zarba','Darvozadan'].includes(set.type)?'  |  Pas  ':'  |  Pas / Zarba  ')+Math.ceil(wait):flash>0?info:''
+}
+window.onkeydown=e=>{
+ if(!live){if(e.code==='Escape'&&$('play').onclick===resume)resume();return}
+ if(e.code==='KeyP'||e.code==='Escape'){if(!e.repeat)pause();return}
+ for(let t=0;t<2;t++){let i=codes[t].indexOf(e.code);if(i<0||!human(t)||role&&t===1)continue;e.preventDefault();keys.add(e.code);if(!e.repeat&&i>=4)localAction(t,i-3)}
+}
+window.onkeyup=e=>keys.delete(e.code)
+let finger;const joy=$('joy')
+joy.onpointerdown=e=>{finger=e.pointerId;joy.setPointerCapture(finger);joy.onpointermove(e)}
+joy.onpointermove=e=>{if(e.pointerId!==finger)return;let r=joy.getBoundingClientRect(),x=e.clientX-r.left-r.width/2,y=e.clientY-r.top-r.height/2,d=Math.max(25,H(x,y));ax=x/d;ay=y/d;$('stick').style.transform='translate('+ax*24+'px,'+ay*24+'px)'}
+joy.onlostpointercapture=()=>{finger=null;ax=ay=0;$('stick').style.transform=''}
+document.querySelectorAll('[data-k]').forEach(el=>{
+ let k=+el.dataset.k,code=codes[0][k+3]
+ el.onpointerdown=e=>{e.preventDefault();el.setPointerCapture(e.pointerId);keys.add(code);localAction(0,k)}
+ el.onlostpointercapture=()=>keys.delete(code)
+})
+let sent=0;function frame(t){if(role==='guest'){controls();draw();requestAnimationFrame(frame);return}let d=Math.min(.08,(t-prev)/1000);prev=t;while(d>0&&live){step(Math.min(d,1/120));d-=1/120}if(playing&&t-sent>=32){sent=t;snapshot()}draw();requestAnimationFrame(frame)}
+let role='',peer=null,link=null,room='',remoteDir=[0,0],lastPacket=0,playing=false,netTimer=0,remoteEnd=false,previous='',lastSend=0
+const alphabet='ABCDEFGHJKLMNPQRSTUVWXYZ23456789'
+function rand(n){return Array.from(crypto.getRandomValues(new Uint8Array(n)),v=>alphabet[v%32]).join('')}
+function statusLine(msg){$('netMsg').textContent=msg}
+function post(m){if(link?.open&&link.dataChannel.bufferedAmount<160000)link.send(m)}
+function lobby(on){
+ $('panel').hidden=!on;$('setup').hidden=on;$('play').hidden=on;$('help').hidden=on;$('guide').hidden=on;$('more').hidden=true;$('result').textContent='';$('overlay').hidden=false
+}
+function leave(msg=''){
+ let old=peer;peer=null;link=null;clearTimeout(netTimer);playing=false;role='';room='';live=false;remoteDir=[0,0];old?.destroy();clear()
+ $('exit').hidden=true;$('badge').hidden=true;$('config').hidden=false;$('again').hidden=false;$('play').onclick=begin;$('play').textContent='O‘yinni boshlash　→'
+ lobby(false);dual=false;options();$('error').textContent=msg
+}
+function later(ms,msg){clearTimeout(netTimer);let p=peer;netTimer=setTimeout(()=>{if(peer===p)leave(msg)},ms)}
+function openRoom(host){
+ let id=$('entry').value.trim().toUpperCase()
+ if(!host&&(id.length!==7||Array.from(id).some(c=>!alphabet.includes(c)))){$('error').textContent='7 belgili xona kodini tekshir.';return}
+ if(peer)return
+ role=host?'host':'guest';room=host?rand(7):id;remoteEnd=false;previous='';lastSend=0
+ lobby(true);$('roomCode').textContent='·······';$('copy').hidden=$('startNet').hidden=true;$('error').textContent=''
+ statusLine('Ulanmoqda…');later(22000,'Ulanish vaqti tugadi. Internet yoki boshqa tarmoq bilan qayta urin.')
+ if(SELF)return relay(host)
+}
+function wire(c,p){
+ link=c
+ c.on('open',()=>{
+ if(link!==c)return
+ lastPacket=performance.now();clearTimeout(netTimer)
+ if(role==='guest'){post({kind:'hello',name:$('n2').value.trim().slice(0,14)||'Hisor'});statusLine('Ulanding. Mezbon o‘yinni boshlashini kut.')}
+ else later(12000,'Mehmon javob bermadi. Yangi xona yarat.')
+ })
+ c.on('data',m=>{
+ if(c!==link||!m||typeof m!=='object')return
+ lastPacket=performance.now()
+ if(m.kind==='full'){leave('Xona band. Bu xonada ikki kishi bor.');return}
+ if(role==='host'){
+ if(m.kind==='hello'&&!playing&&$('startNet').hidden){
+ clearTimeout(netTimer);let name=String(m.name||'Hisor').slice(0,14);$('n2').value=name
+ statusLine(name+' ulandi • '+N+'×'+N+' • Sen ko‘k jamoasan.');$('startNet').hidden=false
+ post({kind:'ready',size:N,name:$('n1').value.slice(0,14)||'Kesh'})
+ }else if(m.kind==='ctrl'&&playing&&live){
+ remoteDir=[m.x,m.y].map(v=>Number.isFinite(v)?cl(v,-1,1):0)
+ for(let i of [4,8]){if(m.press)keys.add(codes[1][i]);else keys.delete(codes[1][i])}
+ if(Number.isInteger(m.a)&&m.a>=1&&m.a<=6)action(1,m.a)
+ }else if(m.kind==='pause'&&live)pause()
+ }else{
+ if(m.kind==='ready')statusLine(String(m.name).slice(0,14)+' • '+m.size+'×'+m.size+' • Sen qizil jamoasan. Mezbon boshlashini kut.')
+ if(m.kind==='state'){try{receive(m)}catch{leave('O‘yin versiyalari mos emas.')}}
+ }
+ })
+ const gone=()=>{if(c===link)leave('Aloqa uzildi. Yangi xona yaratib, qayta ulan.')}
+ c.on('close',gone);c.on('error',gone)
+}
+function netUI(){
+ playing=dual=true;$('panel').hidden=true;$('exit').hidden=false;$('config').hidden=true;$('again').hidden=true;$('badge').hidden=false
+ $('badge').textContent=room+' • '+(role==='host'?'KO‘K':'QIZIL')
+ $('badge').className=role==='host'?'blue':'red'
+ $('hint').textContent=(role==='host'?'Ko‘k':'Qizil')+'  •  WASD — yurish   Space — zarba / bosim   E — pas   Q — almashtir   F — fint   R — olish   G — podkat'
+}
+function snapshot(){
+ if(role!=='host'||!playing)return
+ let id=p=>players.indexOf(p)
+ post({kind:'state',live,N,half,clock,score,names,phase,wait,info,flash,totals,bans,series,ball:B,players:players.map(p=>[p.t,p.num,p.name,Math.round(p.x*10)/10,Math.round(p.y*10)/10,+!!p.gk,+!!p.out,p.yellow,p.step%6.283,p.cd,p.skill,p.slide,+!!p.hard,p.dx||0,p.dy||0]),own:id(owner),sel:active.map(id),keep:id(pen?.keeper),pt:pen?.t,setType:set?.type,st:set?.t,msg:live?'':$('result').textContent})
+}
+function receive(m){
+ if(!Array.isArray(m.players)||m.players.length>60||!Array.isArray(m.sel)||!Array.isArray(m.names))throw Error()
+ if(!playing)netUI()
+ half=m.half;clock=m.clock;score=m.score;N=m.N;names=m.names;phase=m.phase;wait=m.wait;info=m.info;flash=m.flash;totals=m.totals;bans=m.bans;series=m.series;B=m.ball
+ players=m.players.map(([t,num,name,x,y,gk,out,yellow,step,cd,skill,slide,hard,dx,dy])=>({t,num,name,x,y,gk,out,yellow,step,cd,skill,slide,hard,dx,dy}))
+ owner=players[m.own];active=m.sel.map(i=>players[i]);pen={t:m.pt,keeper:players[m.keep]};set={t:m.st,type:m.setType}
+ if(m.live!==live||!live&&$('result').textContent!==m.msg){
+ live=!!m.live;clear();$('overlay').hidden=live;$('result').textContent=m.msg;$('more').hidden=live;$('play').hidden=true
+ if(!live){$('help').hidden=false;$('help').textContent='Mezbon davom ettirishi yoki yangi o‘yin boshlashi mumkin.'}
+ }
+}
+function controls(a=0){
+ if(role!=='guest'||!live)return
+ let [x,y]=input(0),press=keys.has('Space')||keys.has('KeyR'),now=performance.now()
+ let packet={kind:'ctrl',x,y,press,a},s=JSON.stringify(packet)
+ if(a||s!==previous||now-lastSend>250){post(packet);previous=s;lastSend=now}
+}
+function localAction(t,k){if(role==='guest')controls(k);else action(t,k)}
+setInterval(()=>{
+ if(!link?.open)return
+ if(performance.now()-lastPacket>20000){leave('Do‘sting bilan aloqa uzildi. Yangi xona yarat.');return}
+ post({kind:'ping'});if(playing&&!live)snapshot()
+},1500)
+$('createNet').onclick=()=>openRoom(true);$('joinNet').onclick=()=>openRoom(false)
+$('entry').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();openRoom(false)}}
+$('cancelNet').onclick=$('exit').onclick=()=>leave()
+$('copy').onclick=async()=>{try{await navigator.clipboard.writeText(room);$('copy').textContent='Nusxalandi ✓'}catch{let s=window.getSelection();s.selectAllChildren($('roomCode'));$('copy').textContent='Ctrl + C'}}
+$('startNet').onclick=()=>{if(role==='host'&&link?.open){netUI();$('play').hidden=false;begin();snapshot()}}
+window.addEventListener('pagehide',()=>peer?.destroy())
+function relay(host){
+ let ws=new WebSocket((location.protocol==='https:'?'wss://':'ws://')+location.host+'/room?room='+(host?'new':room))
+ let p=peer={destroy:()=>ws.close()},handlers={}
+ let c={open:false,dataChannel:ws,on:(k,f)=>handlers[k]=f,send:m=>{if(ws.readyState===1)ws.send(JSON.stringify(m))}}
+ ws.onmessage=e=>{
+ if(peer!==p)return
+ let data=e.data
+ if(data.startsWith('code:')){
+ room=data.slice(5);$('roomCode').textContent=room;clearTimeout(netTimer)
+ if(host){$('copy').hidden=false;statusLine('Kodni do‘stingga yubor. Ulanishi kutilmoqda…')}
+ else statusLine('Xonaga kirilmoqda…')
+ }else if(data==='paired'){
+ wire(c,p);c.open=true;handlers.open()
+ }else if(data.startsWith('{')&&c.open){
+ try{handlers.data(JSON.parse(data))}catch{leave('Ulanish xatosi.')}
+ }else leave(data==='full'?'Xona band.':data==='missing'?'Xona topilmadi. Kodni tekshir.':'Server band.')
+ }
+ ws.onclose=()=>{if(peer===p)leave('Ulanish uzildi. Xonani qayta yarat.')}
+}
+
+options();requestAnimationFrame(frame)
+</script></html>

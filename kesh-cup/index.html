@@ -100,7 +100,7 @@ function arrange(t){
  let a=list(t),s=sign(t);a.forEach(p=>p.gk=false)
  if(a.length>1)a[a.length-1].gk=true
  let f=field(t),spots=[[],[[360,300]],[[385,212],[245,388]],[[410,300],[250,157],[250,443]],[[415,300],[310,128],[310,472],[190,300]]][f.length]
- a.forEach((p,i)=>{let [x,y]=p.gk?[65,300]:spots[i];Object.assign(p,{x:s<0?1080-x:x,y,hx:x,hy:y,vx:0,vy:0,slide:0,cd:0,skill:0,stun:0,face:s,fy:0})});active[t]=f[0]
+ a.forEach((p,i)=>{let [x,y]=p.gk?[65,300]:spots[i];Object.assign(p,{x:s<0?1080-x:x,y,hx:s<0?1080-x:x,hy:y,vx:0,vy:0,slide:0,cd:0,skill:0,stun:0,face:s,fy:0})});active[t]=f[0]
 }
 function kickoff(t){flightShot=passed=unassisted=null;target=null;hold=[0,0];
  arrange(0);arrange(1);owner=active[t];owner.x=540-18*sign(t);owner.held=0;if(field(1-t).length===1&&!list(1-t).some(q=>q.gk))active[1-t].x=goal(1-t)+sign(1-t)*116;owner.y=300;B={x:540,y:300,vx:0,vy:0};lastTouch=t;lock=.45;phase='play';say(names[t]+'  •  '+arrow(t),1)
@@ -297,8 +297,16 @@ function ai(p,h,chaser){
  if(owner&&!owner.gk&&dist(p,B)<38&&p.cd<=0&&lock<=0&&owner.held>.65)tackle(p,Math.random()<.105,0,0)
  }else{
  let attack=owner?.t===t
- x=cl(p.hx+(B.x-540)*.67+s*(attack?125:25),94,986)
- y=cl(p.hy+(B.y-300)*.28,74,526)
+ // Positions are measured from the team's own goal in either half.
+ let home=(p.hx-goal(t))*s,ballDepth=cl((B.x-goal(t))*s,0,1000)
+ let defender=home<=320,wide=Math.abs(p.hy-300)>100
+ let depth=home+(.52*(ballDepth-500))+(attack&&!defender?75:0)
+ if(defender){
+   depth=Math.min(depth,ballDepth-(attack?75:105),attack?540:460)
+   depth=Math.max(45,depth)
+ }else if(!attack){depth=Math.min(depth,ballDepth+45,760)}
+ x=goal(t)+s*cl(depth,45,950)
+ y=cl(p.hy+(B.y-300)*(wide?.18:.30),74,526)
  if(attack&&H(x-B.x,y-B.y)<100)y=B.y>300?140:460
  }
  move(p,x-p.x,y-p.y,Math.min(v,H(x-p.x,y-p.y)*5),h)
